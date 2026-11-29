@@ -5,7 +5,7 @@ class AzerBrowserTabBindingUpdater61(
 ) {
 
     fun setActive(tabId: String): Boolean {
-        val existing = store.get(tabId) ?: return false
+        return store.get(tabId)?.active == true
 
         val updated = store.all().map {
             it.copy(active = it.tabId == tabId)
