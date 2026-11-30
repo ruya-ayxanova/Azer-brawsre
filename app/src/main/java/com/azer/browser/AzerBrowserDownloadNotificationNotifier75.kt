@@ -36,24 +36,18 @@ class AzerBrowserDownloadNotificationNotifier75(
             downloadId = record.id,
             fileName = record.fileName,
             type = type,
-            message =
-                AzerBrowserDownloadNotificationText75.message(
-                    record.fileName,
-                    type
-                )
+            message = AzerBrowserDownloadNotificationText75.message(
+                record.fileName,
+                type
+            )
         )
 
-        val sent = publisher.publish(item)
-
-        when {
-            sent -> events.publish(
+        if (publisher.publish(item)) {
+            events.publish(
                 AzerBrowserDownloadNotificationEvent75.Sent(item)
             )
-
-            !AzerBrowserDownloadNotificationPermission75
-                .isGrantedForPublisherCheck() -> Unit
-
-            else -> events.publish(
+        } else {
+            events.publish(
                 AzerBrowserDownloadNotificationEvent75.SendFailed(
                     record.id
                 )
