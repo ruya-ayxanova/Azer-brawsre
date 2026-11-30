@@ -1,0 +1,59 @@
+package com.azer.browser
+
+import android.app.DownloadManager
+import android.content.Context
+
+class AzerBrowserDownloadHistoryQuery69(context: Context) {
+
+    private val manager =
+        context.getSystemService(Context.DOWNLOAD_SERVICE) as DownloadManager
+
+    fun getAll(): List<AzerBrowserDownloadHistoryItem69> {
+        val result = mutableListOf<AzerBrowserDownloadHistoryItem69>()
+
+        val cursor = manager.query(DownloadManager.Query())
+            ?: return result
+
+        cursor.use {
+            while (it.moveToNext()) {
+                fun text(column: String): String? {
+                    val index = it.getColumnIndex(column)
+                    return if (index >= 0) it.getString(index) else null
+                }
+
+                fun number(column: String): Long {
+                    val index = it.getColumnIndex(column)
+                    return if (index >= 0) it.getLong(index) else 0L
+                }
+
+                val id = number(DownloadManager.COLUMN_ID)
+                val title = text(DownloadManager.COLUMN_TITLE) ?: "Dosya"
+
+                result.add(
+                    AzerBrowserDownloadHistoryItem69(
+                        id = id,
+                        title = title,
+                        fileName = text(DownloadManager.COLUMN_LOCAL_FILENAME)
+                            ?: title,
+                        uri = text(DownloadManager.COLUMN_LOCAL_URI),
+                        mimeType = text(DownloadManager.COLUMN_MEDIA_TYPE)
+                            ?: "application/octet-stream",
+                        status = number(DownloadManager.COLUMN_STATUS).toInt(),
+                        totalBytes = number(
+                            DownloadManager.COLUMN_TOTAL_SIZE_BYTES
+                        ),
+                        downloadedBytes = number(
+                            DownloadManager.COLUMN_BYTES_DOWNLOADED_SO_FAR
+                        ),
+                        createdAt = number(
+                            DownloadManager.COLUMN_LAST_MODIFIED_TIMESTAMP
+                        ),
+                        reason = number(DownloadManager.COLUMN_REASON).toInt()
+                    )
+                )
+            }
+        }
+
+        return result.sortedByDescending { it.createdAt }
+    }
+}
