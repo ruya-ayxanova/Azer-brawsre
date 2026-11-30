@@ -21,6 +21,7 @@ class AzerBrowserDownloadMonitorUiBridge74(
                         total = event.snapshot.records.size,
                         visible = event.snapshot.records.size
                     )
+                    liveUi.refreshFinished()
                 }
 
                 is AzerBrowserDownloadMonitorEvent74.ProgressChanged -> {
@@ -32,7 +33,7 @@ class AzerBrowserDownloadMonitorUiBridge74(
                 }
 
                 is AzerBrowserDownloadMonitorEvent74.MonitorError -> {
-                    // Hata bilgisi monitör durumunda saklanır.
+                    liveUi.refreshFinished()
                 }
 
                 AzerBrowserDownloadMonitorEvent74.Started -> {
