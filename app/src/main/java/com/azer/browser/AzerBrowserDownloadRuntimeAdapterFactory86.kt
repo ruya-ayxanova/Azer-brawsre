@@ -6,7 +6,11 @@ class AzerBrowserDownloadRuntimeAdapterFactory86 {
         runtime: AzerBrowserDownloadRuntimeFacade81,
         eventBus: AzerBrowserUnifiedDownloadEventBus80,
         mapper: AzerBrowserDownloadRuntimeMapper86
-    ): AzerBrowserDownloadRuntimeEngineAdapter86 {
+    ): Triple<
+        AzerBrowserDownloadRuntimeEngineAdapter86,
+        AzerBrowserDownloadRuntimeCallbackRegistry86,
+        AzerBrowserDownloadRuntimeEventRegistration86
+    > {
 
         val callbacks =
             AzerBrowserDownloadRuntimeCallbackRegistry86()
@@ -40,9 +44,12 @@ class AzerBrowserDownloadRuntimeAdapterFactory86 {
                 registration = registration
             )
 
-        return AzerBrowserDownloadRuntimeEngineAdapter86(
-            starter = starter,
-            runtime = runtime
-        )
+        val engine =
+            AzerBrowserDownloadRuntimeEngineAdapter86(
+                starter = starter,
+                runtime = runtime
+            )
+
+        return Triple(engine, callbacks, registration)
     }
 }
