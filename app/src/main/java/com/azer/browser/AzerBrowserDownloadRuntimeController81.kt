@@ -29,10 +29,11 @@ class AzerBrowserDownloadRuntimeController81(
         queue.remove(record.id)
 
         val bridge =
-            AzerBrowserDownloadRuntimeListenerBridge81(
-                record.id,
-                eventBus
-            )
+    AzerBrowserDownloadRuntimeListenerBridge81(
+        initialRecord = record,
+        store = store,
+        eventBus = eventBus
+    )
 
         engine.start(task, bridge) { result ->
 
