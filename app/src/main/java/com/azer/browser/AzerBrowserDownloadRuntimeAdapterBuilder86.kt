@@ -8,30 +8,16 @@ class AzerBrowserDownloadRuntimeAdapterBuilder86 {
         mapper: AzerBrowserDownloadRuntimeMapper86
     ): AzerBrowserDownloadRuntimeAdapterFacade86 {
 
-        val engine =
+        val components =
             AzerBrowserDownloadRuntimeAdapterFactory86().create(
                 runtime = runtime,
                 eventBus = eventBus,
                 mapper = mapper
             )
 
-        val callbacks =
-            AzerBrowserDownloadRuntimeCallbackRegistry86()
-
-        val eventMapper =
-            AzerBrowserDownloadRuntimeEventMapper86()
-
-        val bridge =
-            AzerBrowserDownloadRuntimeEventBridge86(
-                callbacks,
-                eventMapper
-            )
-
-        val registration =
-            AzerBrowserDownloadRuntimeEventRegistration86(
-                eventBus,
-                bridge
-            )
+        val engine = components.first
+        val callbacks = components.second
+        val registration = components.third
 
         val monitor =
             AzerBrowserDownloadRuntimeAdapterMonitor86(
