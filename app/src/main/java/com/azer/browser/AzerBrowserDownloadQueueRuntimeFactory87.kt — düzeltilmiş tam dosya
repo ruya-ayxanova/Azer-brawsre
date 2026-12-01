@@ -1,0 +1,82 @@
+package com.azer.browser
+
+class AzerBrowserDownloadQueueRuntimeFactory87 {
+
+    fun create(
+        config: AzerBrowserDownloadIntegrationConfig84,
+        runtimeAdapter: AzerBrowserDownloadRuntimeAdapterFacade86
+    ): AzerBrowserDownloadQueueRuntimeController87 {
+
+        val store = AzerBrowserDownloadIntegrationStore84()
+        val queue = AzerBrowserDownloadIntegrationQueue84()
+        val registry = AzerBrowserDownloadIntegrationRegistry84()
+
+        val validator =
+            AzerBrowserDownloadIntegrationValidator84()
+
+        val engine =
+            AzerBrowserDownloadQueueRuntimeEngine87(runtimeAdapter)
+
+        val eventBus =
+            AzerBrowserDownloadIntegrationEventBus84()
+
+        val completion =
+            AzerBrowserDownloadIntegrationCompletion84(
+                store,
+                registry,
+                eventBus
+            )
+
+        val scheduler =
+            AzerBrowserDownloadIntegrationScheduler84(
+                config = config,
+                queue = queue,
+                store = store,
+                registry = registry,
+                engine = engine,
+                completion = completion,
+                eventBus = eventBus
+            )
+
+        val snapshotFactory =
+            AzerBrowserDownloadIntegrationSnapshotFactory84(store)
+
+        val facade =
+            AzerBrowserDownloadIntegrationFacade84(
+                controller = AzerBrowserDownloadIntegrationController84(
+                    config = config,
+                    store = store,
+                    queue = queue,
+                    validator = validator,
+                    scheduler = scheduler,
+                    snapshotFactory = snapshotFactory,
+                    eventBus = eventBus
+                ),
+                eventBus = eventBus,
+                store = store
+            )
+
+        val bridgeEventBus =
+            AzerBrowserDownloadQueueBridgeEventBus87()
+
+        val bridge =
+            AzerBrowserDownloadQueueRuntimeEventBridge87(bridgeEventBus)
+
+        val registration =
+            AzerBrowserDownloadQueueRuntimeRegistration87(
+                facade,
+                bridge
+            )
+
+        return AzerBrowserDownloadQueueRuntimeController87(
+            facade = facade,
+            cancelHandler = AzerBrowserDownloadQueueRuntimeCancel87(
+                engine,
+                queue,
+                store
+            ),
+            monitor = AzerBrowserDownloadQueueRuntimeMonitor87(store),
+            registration = registration
+        )
+    }
+}
