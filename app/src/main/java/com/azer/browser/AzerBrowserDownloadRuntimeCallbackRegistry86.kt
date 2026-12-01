@@ -26,6 +26,10 @@ class AzerBrowserDownloadRuntimeCallbackRegistry86 {
         return callbacks.containsKey(id)
     }
 
+    fun allCount(): Int {
+        return callbacks.size
+    }
+
     fun clear() {
         callbacks.clear()
     }
