@@ -1,84 +1,83 @@
 package com.azer.browser
 
 class AzerBrowserDownloadRuntimeListenerBridge81(
-    private val id: String,
+    private val initialRecord: AzerBrowserUnifiedDownloadRecord80,
+    private val store: AzerBrowserUnifiedDownloadStore80,
     private val eventBus: AzerBrowserUnifiedDownloadEventBus80
 ) : AzerBrowserDownloadRuntimeListener81 {
+
+    private fun update(
+        status: AzerBrowserUnifiedDownloadStatus80,
+        downloaded: Long = initialRecord.downloadedBytes,
+        total: Long = initialRecord.totalBytes,
+        error: String? = null
+    ): AzerBrowserUnifiedDownloadRecord80 {
+
+        val old = store.get(initialRecord.id) ?: initialRecord
+
+        val updated =
+            AzerBrowserUnifiedDownloadStateUpdater80.update(
+                old = old,
+                status = status,
+                downloaded = downloaded,
+                total = total,
+                error = error
+            )
+
+        store.put(updated)
+
+        eventBus.emit(
+            AzerBrowserUnifiedDownloadEvent80.Updated(updated)
+        )
+
+        return updated
+    }
 
     override fun onEvent(event: AzerBrowserDownloadRuntimeEvent81) {
 
         when (event) {
 
             is AzerBrowserDownloadRuntimeEvent81.Started -> {
-                eventBus.emit(
-                    AzerBrowserUnifiedDownloadEvent80.Updated(
-                        record(id, AzerBrowserUnifiedDownloadStatus80.RUNNING)
-                    )
-                )
+                update(AzerBrowserUnifiedDownloadStatus80.RUNNING)
             }
 
             is AzerBrowserDownloadRuntimeEvent81.Progress -> {
-                eventBus.emit(
-                    AzerBrowserUnifiedDownloadEvent80.Updated(
-                        record(
-                            id,
-                            AzerBrowserUnifiedDownloadStatus80.RUNNING,
-                            event.downloaded,
-                            event.total
-                        )
-                    )
+                update(
+                    status = AzerBrowserUnifiedDownloadStatus80.RUNNING,
+                    downloaded = event.downloaded,
+                    total = event.total
                 )
             }
 
             is AzerBrowserDownloadRuntimeEvent81.Completed -> {
+                val completed = update(
+                    status = AzerBrowserUnifiedDownloadStatus80.COMPLETED,
+                    downloaded = initialRecord.downloadedBytes,
+                    error = null
+                )
+
                 eventBus.emit(
-                    AzerBrowserUnifiedDownloadEvent80.Finished(
-                        record(
-                            id,
-                            AzerBrowserUnifiedDownloadStatus80.COMPLETED,
-                            error = null
-                        )
-                    )
+                    AzerBrowserUnifiedDownloadEvent80.Finished(completed)
                 )
             }
 
             is AzerBrowserDownloadRuntimeEvent81.Failed -> {
+                val failed = update(
+                    status = AzerBrowserUnifiedDownloadStatus80.FAILED,
+                    error = event.message
+                )
+
                 eventBus.emit(
                     AzerBrowserUnifiedDownloadEvent80.Error(
-                        id,
+                        initialRecord.id,
                         event.message
                     )
                 )
             }
 
             is AzerBrowserDownloadRuntimeEvent81.Cancelled -> {
-                eventBus.emit(
-                    AzerBrowserUnifiedDownloadEvent80.Updated(
-                        record(id, AzerBrowserUnifiedDownloadStatus80.CANCELLED)
-                    )
-                )
+                update(AzerBrowserUnifiedDownloadStatus80.CANCELLED)
             }
         }
-    }
-
-    private fun record(
-        id: String,
-        status: AzerBrowserUnifiedDownloadStatus80,
-        downloaded: Long = 0,
-        total: Long = -1,
-        error: String? = null
-    ): AzerBrowserUnifiedDownloadRecord80 {
-
-        return AzerBrowserUnifiedDownloadRecord80(
-            id = id,
-            url = "",
-            fileName = "",
-            destinationPath = "",
-            mimeType = "application/octet-stream",
-            status = status,
-            downloadedBytes = downloaded,
-            totalBytes = total,
-            error = error
-        )
     }
 }
