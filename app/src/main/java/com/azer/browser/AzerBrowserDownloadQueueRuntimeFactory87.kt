@@ -9,14 +9,13 @@ class AzerBrowserDownloadQueueRuntimeFactory87 {
 
         val store = AzerBrowserDownloadIntegrationStore84()
         val queue = AzerBrowserDownloadIntegrationQueue84()
+        val registry = AzerBrowserDownloadIntegrationRegistry84()
 
-        val validator = AzerBrowserDownloadIntegrationValidator84()
+        val validator =
+            AzerBrowserDownloadIntegrationValidator84()
 
         val engine =
             AzerBrowserDownloadQueueRuntimeEngine87(runtimeAdapter)
-
-        val registry =
-            AzerBrowserDownloadQueueBridgeRegistry87()
 
         val eventBus =
             AzerBrowserDownloadIntegrationEventBus84()
@@ -24,7 +23,7 @@ class AzerBrowserDownloadQueueRuntimeFactory87 {
         val completion =
             AzerBrowserDownloadIntegrationCompletion84(
                 store,
-                createCompletionRegistry(store, registry),
+                registry,
                 eventBus
             )
 
@@ -33,7 +32,7 @@ class AzerBrowserDownloadQueueRuntimeFactory87 {
                 config = config,
                 queue = queue,
                 store = store,
-                registry = createSchedulerRegistry(registry),
+                registry = registry,
                 engine = engine,
                 completion = completion,
                 eventBus = eventBus
@@ -79,18 +78,5 @@ class AzerBrowserDownloadQueueRuntimeFactory87 {
             monitor = AzerBrowserDownloadQueueRuntimeMonitor87(store),
             registration = registration
         )
-    }
-
-    private fun createCompletionRegistry(
-        store: AzerBrowserDownloadIntegrationStore84,
-        registry: AzerBrowserDownloadQueueBridgeRegistry87
-    ): AzerBrowserDownloadQueueBridgeRegistry87 {
-        return registry
-    }
-
-    private fun createSchedulerRegistry(
-        registry: AzerBrowserDownloadQueueBridgeRegistry87
-    ): AzerBrowserDownloadQueueBridgeRegistry87 {
-        return registry
     }
 }
