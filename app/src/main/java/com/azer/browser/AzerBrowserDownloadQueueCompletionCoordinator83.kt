@@ -1,7 +1,6 @@
 package com.azer.browser
 
 class AzerBrowserDownloadQueueCompletionCoordinator83(
-    private val processor: AzerBrowserDownloadQueueCompletionProcessor83,
     private val slotRelease: AzerBrowserDownloadQueueSlotRelease83,
     private val autoContinue: AzerBrowserDownloadQueueAutoContinue83,
     private val notifier: AzerBrowserDownloadQueueCompletionNotifier83
@@ -20,17 +19,9 @@ class AzerBrowserDownloadQueueCompletionCoordinator83(
                 message = error
             )
 
-        val record = processor.process(result) ?: return
+        val released = slotRelease.release(result)
 
-        notifier.emit(record)
-
-        slotRelease.release(
-            AzerBrowserDownloadQueueCompletionResult83(
-                id = id,
-                success = success,
-                message = error
-            )
-        )
+        if (!released) return
 
         autoContinue.onSlotReleased()
     }
