@@ -8,4 +8,5 @@ interface AzerBrowserDownloadHistoryScreenActions98 {
     fun onSelect(id: String)
     fun onCategoryChanged(category: String)
     fun onSortChanged(sortOrder: String)
+    fun onClearSelection()
 }
