@@ -1,118 +1,75 @@
-package com.azer.browser
+override fun start(
+    request: AzerBrowserDownloadFlowRequest88,
+    callback: AzerBrowserDownloadFlowCallback88
+): Boolean {
 
-import java.util.concurrent.ConcurrentHashMap
-import java.util.concurrent.atomic.AtomicBoolean
+    if (!validator.validate(request)) return false
 
-class AzerBrowserDownloadFlowEngineAdapter89(
-    private val backend: AzerBrowserDownloadEngineBackend89,
-    private val mapper: AzerBrowserDownloadEngineBindingMapper89,
-    private val validator: AzerBrowserDownloadEngineBindingValidator89
-) : AzerBrowserDownloadFlowEngine88 {
+    val id = request.id
+    val terminal = AtomicBoolean(false)
 
-    private val callbacks =
-        AzerBrowserDownloadEngineBindingCallbackRegistry89()
+    val backendCallback =
+        object : AzerBrowserDownloadEngineBindingCallback89 {
 
-    private val active =
-        ConcurrentHashMap.newKeySet<String>()
+            override fun onStarted(id: String) {
+                if (!terminal.get()) callback.onStarted(id)
+            }
 
-    override fun start(
-        request: AzerBrowserDownloadFlowRequest88,
-        callback: AzerBrowserDownloadFlowCallback88
-    ): Boolean {
-
-        if (!validator.validate(request)) return false
-
-        val id = request.id
-
-        val backendCallback =
-            object : AzerBrowserDownloadEngineBindingCallback89 {
-
-                private val terminal = AtomicBoolean(false)
-
-                override fun onStarted(id: String) {
-                    if (!terminal.get()) {
-                        callback.onStarted(id)
-                    }
-                }
-
-                override fun onProgress(
-                    id: String,
-                    downloadedBytes: Long,
-                    totalBytes: Long
-                ) {
-                    if (!terminal.get()) {
-                        callback.onProgress(
-                            id,
-                            downloadedBytes,
-                            totalBytes
-                        )
-                    }
-                }
-
-                override fun onCompleted(id: String) {
-                    if (terminal.compareAndSet(false, true)) {
-                        active.remove(id)
-                        callbacks.remove(id)
-                        callback.onCompleted(id)
-                    }
-                }
-
-                override fun onFailed(id: String, message: String) {
-                    if (terminal.compareAndSet(false, true)) {
-                        active.remove(id)
-                        callbacks.remove(id)
-                        callback.onFailed(id, message)
-                    }
-                }
-
-                override fun onCancelled(id: String) {
-                    if (terminal.compareAndSet(false, true)) {
-                        active.remove(id)
-                        callbacks.remove(id)
-                        callback.onCancelled(id)
-                    }
+            override fun onProgress(
+                id: String,
+                downloadedBytes: Long,
+                totalBytes: Long
+            ) {
+                if (!terminal.get()) {
+                    callback.onProgress(
+                        id,
+                        downloadedBytes,
+                        totalBytes
+                    )
                 }
             }
 
-        if (!callbacks.register(id, backendCallback)) {
-            return false
+            override fun onCompleted(id: String) {
+                if (terminal.compareAndSet(false, true)) {
+                    active.remove(id)
+                    callbacks.remove(id)
+                    callback.onCompleted(id)
+                }
+            }
+
+            override fun onFailed(id: String, message: String) {
+                if (terminal.compareAndSet(false, true)) {
+                    active.remove(id)
+                    callbacks.remove(id)
+                    callback.onFailed(id, message)
+                }
+            }
+
+            override fun onCancelled(id: String) {
+                if (terminal.compareAndSet(false, true)) {
+                    active.remove(id)
+                    callbacks.remove(id)
+                    callback.onCancelled(id)
+                }
+            }
         }
 
-        val accepted = try {
-            backend.start(mapper.map(request), backendCallback)
-        } catch (_: Exception) {
-            false
-        }
+    if (!callbacks.register(id, backendCallback)) return false
 
-        if (!accepted) {
-            callbacks.remove(id)
-            active.remove(id)
-            return false
-        }
+    active.add(id)
 
-        active.add(id)
-        return true
+    val accepted = try {
+        backend.start(mapper.map(request), backendCallback)
+    } catch (_: Exception) {
+        false
     }
 
-    override fun cancel(id: String): Boolean {
-        if (!active.contains(id)) return false
-
-        return try {
-            backend.cancel(id)
-        } catch (_: Exception) {
-            false
-        }
+    if (!accepted) {
+        terminal.set(true)
+        active.remove(id)
+        callbacks.remove(id)
+        return false
     }
 
-    fun isRunning(id: String): Boolean {
-        return active.contains(id) || try {
-            backend.isRunning(id)
-        } catch (_: Exception) {
-            false
-        }
-    }
-
-    fun callbackCount(): Int {
-        return callbacks.count()
-    }
+    return true
 }
