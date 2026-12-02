@@ -1,5 +1,7 @@
 package com.azer.browser
 
+import java.util.concurrent.atomic.AtomicBoolean
+
 class AzerBrowserDownloadBackendController90(
     private val config: AzerBrowserDownloadBackendConfig90,
     private val engine: AzerBrowserDownloadEngineBackend89,
@@ -29,7 +31,7 @@ class AzerBrowserDownloadBackendController90(
             if (store.get(request.id) != null) {
                 return AzerBrowserDownloadBackendResult90.Rejected(
                     request.id,
-                    "Bu görev kimliği zaten kayıtlı."
+                    "Görev kimliği zaten kayıtlı."
                 )
             }
 
@@ -54,30 +56,95 @@ class AzerBrowserDownloadBackendController90(
                     state = AzerBrowserDownloadEngineBindingState89.STARTING
                 )
             )
+        }
 
-            if (!callbacks.register(request.id, callback)) {
-                registry.unregister(request.id)
-                store.remove(request.id)
+        val terminal = AtomicBoolean(false)
 
-                return AzerBrowserDownloadBackendResult90.Rejected(
-                    request.id,
-                    "Callback kaydedilemedi."
-                )
+        val bridge = object : AzerBrowserDownloadEngineBindingCallback89 {
+
+            override fun onStarted(id: String) {
+                store.update(id) {
+                    if (it.state == AzerBrowserDownloadEngineBindingState89.STARTING) {
+                        it.copy(state = AzerBrowserDownloadEngineBindingState89.RUNNING)
+                    } else {
+                        it
+                    }
+                }
+
+                callback.onStarted(id)
+                eventBus.emit(AzerBrowserDownloadBackendEvent90.Started(id))
+            }
+
+            override fun onProgress(
+                id: String,
+                downloadedBytes: Long,
+                totalBytes: Long
+            ) {
+                if (!terminal.get()) {
+                    callback.onProgress(
+                        id,
+                        downloadedBytes,
+                        totalBytes
+                    )
+
+                    eventBus.emit(
+                        AzerBrowserDownloadBackendEvent90.Progress(
+                            id,
+                            downloadedBytes,
+                            totalBytes
+                        )
+                    )
+                }
+            }
+
+            override fun onCompleted(id: String) {
+                if (terminal.compareAndSet(false, true)) {
+                    completion.complete(
+                        id,
+                        AzerBrowserDownloadEngineBindingState89.COMPLETED
+                    )
+                    callback.onCompleted(id)
+                }
+            }
+
+            override fun onFailed(id: String, message: String) {
+                if (terminal.compareAndSet(false, true)) {
+                    completion.complete(
+                        id,
+                        AzerBrowserDownloadEngineBindingState89.FAILED,
+                        message
+                    )
+                    callback.onFailed(id, message)
+                }
+            }
+
+            override fun onCancelled(id: String) {
+                if (terminal.compareAndSet(false, true)) {
+                    completion.complete(
+                        id,
+                        AzerBrowserDownloadEngineBindingState89.CANCELLED
+                    )
+                    callback.onCancelled(id)
+                }
             }
         }
 
+        callbacks.register(request.id, bridge)
+
         val accepted = try {
-            engine.start(request, callback)
+            engine.start(request, bridge)
         } catch (_: Exception) {
             false
         }
 
         if (!accepted) {
-            completion.complete(
-                request.id,
-                AzerBrowserDownloadEngineBindingState89.FAILED,
-                "Motor görevi başlatamadı."
-            )
+            if (terminal.compareAndSet(false, true)) {
+                completion.complete(
+                    request.id,
+                    AzerBrowserDownloadEngineBindingState89.FAILED,
+                    "Motor görevi başlatamadı."
+                )
+            }
 
             return AzerBrowserDownloadBackendResult90.Rejected(
                 request.id,
@@ -93,10 +160,6 @@ class AzerBrowserDownloadBackendController90(
             }
         }
 
-        eventBus.emit(
-            AzerBrowserDownloadBackendEvent90.Started(request.id)
-        )
-
         return AzerBrowserDownloadBackendResult90.Accepted(request.id)
     }
 
@@ -111,10 +174,9 @@ class AzerBrowserDownloadBackendController90(
 
         if (!accepted) return false
 
-        completion.complete(
-            id,
-            AzerBrowserDownloadEngineBindingState89.CANCELLED
-        )
+        val callback = callbacks.get(id)
+
+        callback?.onCancelled(id)
 
         return true
     }
