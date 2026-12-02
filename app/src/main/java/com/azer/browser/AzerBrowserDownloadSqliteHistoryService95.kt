@@ -18,9 +18,16 @@ class AzerBrowserDownloadSqliteHistoryService95(
     }
 
     fun clear(): Int {
-        val count = history.count()
-        cleanup.clearHistory()
-        return count
+    val removable = history.all().filter {
+        it.status != AzerBrowserUnifiedDownloadStatus80.RUNNING.name &&
+        it.status != AzerBrowserUnifiedDownloadStatus80.QUEUED.name
+    }
+
+    removable.forEach {
+        history.delete(it.id)
+    }
+
+    return removable.size
     }
 
     fun removeCompletedOlderThan(timestamp: Long): Int {
