@@ -4,10 +4,8 @@ package com.azer.browser
 object AzerBrowserDownloadHistorySqliteMapper100 {
 
     fun map(
-        entries: List<AzerBrowserHistoryEntry94>
+        items: List<AzerBrowserDownloadUiItem96>
     ): List<AzerBrowserDownloadUiItem96> {
-        return entries.map {
-            AzerBrowserDownloadUiMapper96.map(it)
-        }
+        return items.toList()
     }
 }
