@@ -1,7 +1,10 @@
-
 package com.azer.browser
 
 object AzerBrowserDownloadHistoryCategoryFilter97 {
+
+    private fun statusOf(item: AzerBrowserDownloadUiItem96): String {
+        return item.status.toString()
+    }
 
     fun apply(
         items: List<AzerBrowserDownloadUiItem96>,
@@ -12,22 +15,21 @@ object AzerBrowserDownloadHistoryCategoryFilter97 {
 
             AzerBrowserDownloadHistoryCategory97.ACTIVE ->
                 items.filter {
-                    it.status.name == "RUNNING" ||
-                    it.status.name == "QUEUED" ||
-                    it.status.name == "PAUSED"
+                    val s = statusOf(it)
+                    s == "RUNNING" || s == "QUEUED" || s == "PAUSED"
                 }
 
             AzerBrowserDownloadHistoryCategory97.COMPLETED ->
-                items.filter { it.status.name == "COMPLETED" }
+                items.filter { statusOf(it) == "COMPLETED" }
 
             AzerBrowserDownloadHistoryCategory97.FAILED ->
                 items.filter {
-                    it.status.name == "FAILED" ||
-                    it.status.name == "INTERRUPTED"
+                    val s = statusOf(it)
+                    s == "FAILED" || s == "INTERRUPTED"
                 }
 
             AzerBrowserDownloadHistoryCategory97.CANCELLED ->
-                items.filter { it.status.name == "CANCELLED" }
+                items.filter { statusOf(it) == "CANCELLED" }
         }
     }
 }
