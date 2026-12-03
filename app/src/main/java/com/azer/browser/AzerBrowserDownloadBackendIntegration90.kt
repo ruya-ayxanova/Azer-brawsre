@@ -11,8 +11,8 @@ class AzerBrowserDownloadBackendIntegration90(
                 request: AzerBrowserDownloadEngineBindingRequest89,
                 callback: AzerBrowserDownloadEngineBindingCallback89
             ): Boolean {
-                return backend.start(request, callback)
-                    is AzerBrowserDownloadBackendResult90.Accepted
+                val result = backend.start(request, callback)
+                return result is AzerBrowserDownloadBackendResult90.Accepted
             }
 
             override fun cancel(id: String): Boolean {
@@ -20,10 +20,9 @@ class AzerBrowserDownloadBackendIntegration90(
             }
 
             override fun isRunning(id: String): Boolean {
-                return backend.get(id)?.state ==
-                    AzerBrowserDownloadEngineBindingState89.RUNNING ||
-                    backend.get(id)?.state ==
-                    AzerBrowserDownloadEngineBindingState89.STARTING
+                val state = backend.get(id)?.state
+                return state == AzerBrowserDownloadEngineBindingState89.RUNNING ||
+                    state == AzerBrowserDownloadEngineBindingState89.STARTING
             }
         }
     }
