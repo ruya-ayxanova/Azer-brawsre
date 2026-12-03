@@ -7,7 +7,7 @@ object AzerBrowserDownloadHistoryModuleFactory100 {
 
     fun create(
         context: Context,
-        loadAction: () -> List<AzerBrowserHistoryEntry94>,
+        loadAction: () -> List<AzerBrowserDownloadUiItem96>,
         deleteAction: (String) -> Boolean,
         onStateChanged: (AzerBrowserDownloadHistoryScreenState98) -> Unit
     ): AzerBrowserDownloadHistoryModule100 {
