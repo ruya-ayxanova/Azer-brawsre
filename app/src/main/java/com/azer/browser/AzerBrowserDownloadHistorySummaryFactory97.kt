@@ -1,4 +1,3 @@
-
 package com.azer.browser
 
 object AzerBrowserDownloadHistorySummaryFactory97 {
@@ -9,20 +8,17 @@ object AzerBrowserDownloadHistorySummaryFactory97 {
         return AzerBrowserDownloadHistorySummary97(
             total = items.size,
             active = items.count {
-                it.status.name == "RUNNING" ||
-                it.status.name == "QUEUED" ||
-                it.status.name == "PAUSED"
+                it.status == AzerBrowserDownloadUiStatus70.DOWNLOADING ||
+                it.status == AzerBrowserDownloadUiStatus70.WAITING ||
+                it.status == AzerBrowserDownloadUiStatus70.PAUSED
             },
             completed = items.count {
-                it.status.name == "COMPLETED"
+                it.status == AzerBrowserDownloadUiStatus70.COMPLETED
             },
             failed = items.count {
-                it.status.name == "FAILED" ||
-                it.status.name == "INTERRUPTED"
+                it.status == AzerBrowserDownloadUiStatus70.FAILED
             },
-            cancelled = items.count {
-                it.status.name == "CANCELLED"
-            }
+            cancelled = 0
         )
     }
 }
