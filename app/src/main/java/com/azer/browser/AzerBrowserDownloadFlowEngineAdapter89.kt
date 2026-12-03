@@ -101,7 +101,8 @@ class AzerBrowserDownloadFlowEngineAdapter89(
         }
     }
 
-    override fun isRunning(id: String): Boolean {
+    // "override" kaldırıldı: arayüzde isRunning tanımlı değil
+    fun isRunning(id: String): Boolean {
         return active.contains(id)
     }
 
