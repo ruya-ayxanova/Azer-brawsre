@@ -10,7 +10,7 @@ object AzerAddressEditTextFactory43 {
     fun create(context: Context): EditText {
         return EditText(context).apply {
             hint = "Adres veya arama yaz"
-            singleLine = true
+            setSingleLine(true)
             textSize = 16f
             setTextColor(Color.BLACK)
             setHintTextColor(Color.GRAY)
