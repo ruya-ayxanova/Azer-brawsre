@@ -1,4 +1,3 @@
-
 package com.azer.browser
 
 class AzerBrowserDownloadBackendRuntimeMonitor91(
@@ -12,6 +11,9 @@ class AzerBrowserDownloadBackendRuntimeMonitor91(
         val task = runtime.getTask(id) ?: return null
 
         val status = when (task.state) {
+            AzerBrowserDownloadRuntimeState81.IDLE ->
+                AzerBrowserDownloadBackendRuntimeStatus91.STARTING
+
             AzerBrowserDownloadRuntimeState81.QUEUED ->
                 AzerBrowserDownloadBackendRuntimeStatus91.STARTING
 
