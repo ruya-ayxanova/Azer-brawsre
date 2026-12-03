@@ -26,27 +26,14 @@ class AzerBrowserDownloadUiStatusMapper70 {
         }
     }
 
-    fun text(
-        status: AzerBrowserDownloadUiStatus70
-    ): String {
+    fun text(status: AzerBrowserDownloadUiStatus70): String {
         return when (status) {
-            AzerBrowserDownloadUiStatus.WAITING ->
-                "Bekliyor"
-
-            AzerBrowserDownloadUiStatus.DOWNLOADING ->
-                "İndiriliyor"
-
-            AzerBrowserDownloadUiStatus.PAUSED ->
-                "Duraklatıldı"
-
-            AzerBrowserDownloadUiStatus.COMPLETED ->
-                "Tamamlandı"
-
-            AzerBrowserDownloadUiStatus.FAILED ->
-                "Başarısız"
-
-            AzerBrowserDownloadUiStatus.UNKNOWN ->
-                "Bilinmiyor"
+            AzerBrowserDownloadUiStatus70.WAITING -> "Bekliyor"
+            AzerBrowserDownloadUiStatus70.DOWNLOADING -> "İndiriliyor"
+            AzerBrowserDownloadUiStatus70.PAUSED -> "Duraklatıldı"
+            AzerBrowserDownloadUiStatus70.COMPLETED -> "Tamamlandı"
+            AzerBrowserDownloadUiStatus70.FAILED -> "Başarısız"
+            AzerBrowserDownloadUiStatus70.UNKNOWN -> "Bilinmiyor"
         }
     }
 }
