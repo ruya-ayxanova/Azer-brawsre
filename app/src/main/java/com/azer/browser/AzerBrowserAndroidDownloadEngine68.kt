@@ -1,4 +1,3 @@
-
 package com.azer.browser
 
 import android.app.DownloadManager
@@ -70,7 +69,8 @@ class AzerBrowserAndroidDownloadEngine68(
     }
 
     override fun cancel(systemDownloadId: Long): Boolean {
-        return downloadManager?.remove(systemDownloadId) ?: false
+        val removed = downloadManager?.remove(systemDownloadId) ?: 0
+        return removed > 0
     }
 
     override fun query(
