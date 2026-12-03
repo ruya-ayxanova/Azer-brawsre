@@ -5,7 +5,7 @@ import android.content.Context
 
 class AzerBrowserDownloadHistoryModule100(
     context: Context,
-    loadAction: () -> List<AzerBrowserHistoryEntry94>,
+    loadAction: () -> List<AzerBrowserDownloadUiItem96>,
     deleteAction: (String) -> Boolean,
     onStateChanged: (AzerBrowserDownloadHistoryScreenState98) -> Unit
 ) {
