@@ -27,7 +27,7 @@ object BrowserToolbar {
 
         val address = EditText(context)
         address.hint = "Adres veya ara..."
-        address.singleLine = true
+        address.isSingleLine = true
         address.setTextColor(Color.WHITE)
         address.setHintTextColor(Color.LTGRAY)
         address.setBackgroundColor(Color.TRANSPARENT)
