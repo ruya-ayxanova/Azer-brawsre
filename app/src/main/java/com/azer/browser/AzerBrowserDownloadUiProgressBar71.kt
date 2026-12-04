@@ -6,7 +6,7 @@ import android.graphics.drawable.GradientDrawable
 import android.widget.ProgressBar
 
 class AzerBrowserDownloadUiProgressBar71(
-    context: Context
+    private val context: Context
 ) {
     fun create(progress: Int): ProgressBar {
         return ProgressBar(
