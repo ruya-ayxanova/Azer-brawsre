@@ -1,4 +1,3 @@
-
 package com.azer.browser
 
 import android.content.Context
@@ -33,14 +32,14 @@ class HomeSearchBar(
         input.apply {
             hint = hintText
             textSize = 15f
-            singleLine = true
+            isSingleLine = true
             setTextColor(Color.BLACK)
             setHintTextColor(Color.GRAY)
             background = null
             imeOptions = EditorInfo.IME_ACTION_SEARCH
-            layoutParams = LayoutParams(
+            layoutParams = LinearLayout.LayoutParams(
                 0,
-                LayoutParams.WRAP_CONTENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT,
                 1f
             )
 
