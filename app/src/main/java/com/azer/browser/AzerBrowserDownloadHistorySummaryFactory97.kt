@@ -8,18 +8,19 @@ object AzerBrowserDownloadHistorySummaryFactory97 {
         return AzerBrowserDownloadHistorySummary97(
             total = items.size,
             active = items.count {
-                val s = it.status.toString()
-                s == "RUNNING" || s == "QUEUED" || s == "PAUSED"
+                it.status == "RUNNING" ||
+                it.status == "QUEUED" ||
+                it.status == "PAUSED"
             },
             completed = items.count {
-                it.status.toString() == "COMPLETED"
+                it.status == "COMPLETED"
             },
             failed = items.count {
-                val s = it.status.toString()
-                s == "FAILED" || s == "INTERRUPTED"
+                it.status == "FAILED" ||
+                it.status == "INTERRUPTED"
             },
             cancelled = items.count {
-                it.status.toString() == "CANCELLED"
+                it.status == "CANCELLED"
             }
         )
     }
