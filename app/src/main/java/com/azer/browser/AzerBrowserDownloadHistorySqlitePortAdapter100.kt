@@ -1,17 +1,16 @@
-
 package com.azer.browser
 
-class AzerBrowserDownloadHistorySqlitePortAdapter100(
-    private val loadAction: () -> List<AzerBrowserDownloadUiItem96>,
-    private val deleteAction: (String) -> Boolean
-) : AzerBrowserDownloadHistorySqlitePort100 {
+object AzerBrowserDownloadHistorySqliteConnection100 {
 
-    override fun getAllHistory(): List<AzerBrowserDownloadUiItem96> {
-        return loadAction()
-    }
+    fun create(
+        loadAction: () -> List<AzerBrowserDownloadUiItem96>,
+        deleteAction: (String) -> Boolean
+    ): AzerBrowserDownloadHistoryDataSource99 {
+        val port = AzerBrowserDownloadHistorySqlitePortAdapter100(
+            loadAction = loadAction,
+            deleteAction = deleteAction
+        )
 
-    override fun deleteHistory(id: String): Boolean {
-        return deleteAction(id)
+        return AzerBrowserDownloadHistorySqliteDataSource100(port)
     }
 }
- 
