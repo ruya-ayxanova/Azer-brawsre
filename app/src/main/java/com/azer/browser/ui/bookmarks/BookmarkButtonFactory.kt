@@ -1,28 +1,20 @@
-package com.azer.browser.ui.bookmarks
+package com.azer.browser
 
 import android.content.Context
-import android.graphics.Color
-import android.view.Gravity
-import android.widget.TextView
 
-object BookmarkButtonFactory {
+object BookmarkFactory {
 
     fun create(
         context: Context,
-        isSaved: Boolean,
-        onClick: () -> Unit
-    ): TextView {
+        onOpenUrl: (String) -> Unit
+    ): BookmarkController {
+        val storage = BookmarkStorage(context)
 
-        return TextView(context).apply {
-            text = if (isSaved) "★" else "☆"
-            textSize = 26f
-            gravity = Gravity.CENTER
-            setTextColor(Color.WHITE)
-            setPadding(12, 8, 12, 8)
-            contentDescription = "Yer imlerine ekle"
-            setOnClickListener {
-                onClick()
-            }
-        }
+        return BookmarkController(
+            context,
+            BookmarkRepository(storage),
+            BookmarkFolderRepository(storage),
+            onOpenUrl
+        )
     }
 }
