@@ -21,10 +21,11 @@ class BookmarkController(
         }
 
         if (currentSearch.isNotBlank()) {
-            bookmarks = BookmarkSearch.search(
-                bookmarks,
-                currentSearch
-            )
+            val query = currentSearch.trim()
+            bookmarks = bookmarks.filter {
+                it.title.contains(query, ignoreCase = true) ||
+                    it.url.contains(query, ignoreCase = true)
+            }
         }
 
         return bookmarks
@@ -43,11 +44,19 @@ class BookmarkController(
     }
 
     fun addBookmark(bookmark: Bookmark): Boolean {
-        return repository.add(bookmark)
+        return repository.add(
+            bookmark.title,
+            bookmark.url,
+            bookmark.folderId
+        ) != null
     }
 
     fun updateBookmark(bookmark: Bookmark) {
-        repository.update(bookmark)
+        repository.update(
+            bookmark.id,
+            bookmark.title,
+            bookmark.url
+        )
     }
 
     fun deleteBookmark(bookmark: Bookmark) {
