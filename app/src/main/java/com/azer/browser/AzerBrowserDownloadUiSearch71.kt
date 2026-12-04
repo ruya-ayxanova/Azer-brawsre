@@ -16,7 +16,7 @@ class AzerBrowserDownloadUiSearch71(
             setHintTextColor(Color.GRAY)
             setTextColor(Color.WHITE)
             textSize = 14f
-            singleLine = true
+            setSingleLine(true)
 
             background = GradientDrawable().apply {
                 setColor(AzerBrowserDownloadTheme71.card)
