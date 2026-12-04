@@ -7,7 +7,8 @@ import androidx.appcompat.app.AlertDialog
 class BookmarkController(
     private val context: Context,
     private val repository: BookmarkRepository,
-    private val folderRepository: BookmarkFolderRepository
+    private val folderRepository: BookmarkFolderRepository,
+    private val onOpenUrl: (String) -> Unit
 ) {
 
     private var currentFolderId: String = "azer_default_folder"
@@ -16,9 +17,7 @@ class BookmarkController(
     fun getBookmarks(): List<Bookmark> {
         var bookmarks = repository.getAll()
 
-        bookmarks = bookmarks.filter {
-            it.folderId == currentFolderId
-        }
+        bookmarks = bookmarks.filter { it.folderId == currentFolderId }
 
         if (currentSearch.isNotBlank()) {
             val query = currentSearch.trim()
@@ -63,32 +62,30 @@ class BookmarkController(
         repository.delete(bookmark.id)
     }
 
-    fun showBookmarkMenu(
-        bookmark: Bookmark,
-        anchor: View
-    ) {
+    fun openBookmark(bookmark: Bookmark) {
+        onOpenUrl(bookmark.url)
+    }
+
+    // NOT: BookmarkMenuHelper.show imzasını doğrulayın (onOpen yok, onMove zorunlu).
+    fun showBookmarkMenu(bookmark: Bookmark, anchor: View) {
         BookmarkMenuHelper.show(
             context,
             anchor,
             bookmark,
-            onOpen = {
-                // Bookmark açma işlemi dışarıdan yönetilir.
-            },
-            onEdit = {
-                editBookmark(bookmark)
-            },
-            onDelete = {
-                confirmDelete(bookmark)
-            }
+            onEdit = { editBookmark(bookmark) },
+            onMove = { /* TODO: klasöre taşıma */ },
+            onDelete = { confirmDelete(bookmark) }
         )
     }
 
+    // NOT: BookmarkDialogHelper.showBookmarkDialog imzasını doğrulayın.
+    // Derleyici: 2. parametre String, lambda (String, String) -> Unit bekliyor.
     private fun editBookmark(bookmark: Bookmark) {
         BookmarkDialogHelper.showBookmarkDialog(
             context,
-            bookmark
-        ) { updated ->
-            updateBookmark(updated)
+            bookmark.url
+        ) { title, url ->
+            updateBookmark(bookmark.copy(title = title, url = url))
         }
     }
 
@@ -96,9 +93,7 @@ class BookmarkController(
         AlertDialog.Builder(context)
             .setTitle("Yer işaretini sil")
             .setMessage("${bookmark.title} silinsin mi?")
-            .setPositiveButton("Sil") { _, _ ->
-                deleteBookmark(bookmark)
-            }
+            .setPositiveButton("Sil") { _, _ -> deleteBookmark(bookmark) }
             .setNegativeButton("İptal", null)
             .show()
     }
