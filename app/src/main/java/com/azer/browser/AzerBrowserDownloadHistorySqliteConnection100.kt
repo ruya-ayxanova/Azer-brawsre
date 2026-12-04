@@ -1,4 +1,3 @@
-
 package com.azer.browser
 
 object AzerBrowserDownloadHistorySqliteConnection100 {
