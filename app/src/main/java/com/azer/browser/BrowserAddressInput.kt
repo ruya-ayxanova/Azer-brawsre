@@ -1,4 +1,3 @@
-
 package com.azer.browser
 
 import android.content.Context
@@ -15,7 +14,7 @@ class BrowserAddressInput(
     init {
         hint = "Ara veya web adresi yaz"
         textSize = 14f
-        singleLine = true
+        isSingleLine = true
         setTextColor(Color.BLACK)
         setHintTextColor(Color.GRAY)
         setPadding(12, 10, 12, 10)
