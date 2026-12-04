@@ -1,3 +1,4 @@
+
 package com.azer.browser
 
 class AzerBrowserTabBindingUpdater61(
@@ -5,9 +6,17 @@ class AzerBrowserTabBindingUpdater61(
 ) {
 
     fun setActive(tabId: String): Boolean {
-        return store.get(tabId)?.active == true
+        val tabs = store.all()
 
-        val updated = store.all().map {
+        val targetExists = tabs.any {
+            it.tabId == tabId
+        }
+
+        if (!targetExists) {
+            return false
+        }
+
+        val updated = tabs.map {
             it.copy(active = it.tabId == tabId)
         }
 
@@ -17,7 +26,7 @@ class AzerBrowserTabBindingUpdater61(
             store.add(it)
         }
 
-        return store.get(tabId)?.active == existing.let { true }
+        return true
     }
 
     fun deactivateAll() {
@@ -33,6 +42,8 @@ class AzerBrowserTabBindingUpdater61(
     }
 
     fun activeTab(): AzerBrowserTabBinding61? {
-        return store.all().firstOrNull { it.active }
+        return store.all().firstOrNull {
+            it.active
+        }
     }
 }
