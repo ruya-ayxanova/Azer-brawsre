@@ -1,4 +1,3 @@
-
 package com.azer.browser
 
 import android.content.Context
@@ -45,7 +44,7 @@ object AzerBrowserDownloadHistoryItemViewFactory98 {
         card.addView(
             AzerBrowserDownloadHistoryTextFactory98.create(
                 context,
-                item.status.name,
+                item.status.toString(),
                 12f
             )
         )
