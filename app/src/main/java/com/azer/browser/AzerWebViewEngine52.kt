@@ -14,8 +14,6 @@ class AzerWebViewEngine52(context: Context) {
         webView.settings.javaScriptCanOpenWindowsAutomatically = false
     }
 
-    fun getWebView(): WebView = webView
-
     fun destroy() {
         webView.stopLoading()
         webView.loadUrl("about:blank")
