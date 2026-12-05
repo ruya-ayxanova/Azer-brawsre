@@ -2,11 +2,11 @@
 package com.azer.browser.ui
 
 import android.content.Context
-import android.content.res.ColorStateList
 import android.graphics.Color
+import android.graphics.Typeface
+import android.graphics.drawable.GradientDrawable
 import android.view.Gravity
 import android.view.ViewGroup
-import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.TextView
 
@@ -29,12 +29,13 @@ object HomeScreen {
             textSize = 30f
             setTextColor(BrowserTheme.primary)
             gravity = Gravity.CENTER
+            typeface = Typeface.DEFAULT_BOLD
         }
 
         val subtitle = TextView(context).apply {
             text = "Hızlı ve kolay internet tarayıcısı"
             textSize = 15f
-            setTextColor(BrowserTheme.secondaryText)
+            setTextColor(Color.LTGRAY)
             gravity = Gravity.CENTER
         }
 
@@ -46,25 +47,31 @@ object HomeScreen {
                 ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT
             ).apply {
-                bottomMargin = 28
+                bottomMargin = 32
             }
         )
 
         val sites = listOf(
-            "Google" to "https://www.google.com",
-            "YouTube" to "https://m.youtube.com",
-            "Wikipedia" to "https://www.wikipedia.org"
+            "🌐  Google" to "https://www.google.com",
+            "▶  YouTube" to "https://m.youtube.com",
+            "📚  Wikipedia" to "https://www.wikipedia.org"
         )
 
         sites.forEach { (name, url) ->
 
-            val button = Button(context).apply {
+            val card = TextView(context).apply {
                 text = name
-                textSize = 16f
+                textSize = 18f
                 setTextColor(Color.WHITE)
-                isAllCaps = false
-                backgroundTintList =
-                    ColorStateList.valueOf(BrowserTheme.primary)
+                gravity = Gravity.CENTER
+                typeface = Typeface.DEFAULT_BOLD
+
+                background = GradientDrawable().apply {
+                    setColor(BrowserTheme.primary)
+                    cornerRadius = 18f
+                }
+
+                setPadding(12, 12, 12, 12)
 
                 setOnClickListener {
                     onSearch(url)
@@ -72,12 +79,12 @@ object HomeScreen {
             }
 
             layout.addView(
-                button,
+                card,
                 LinearLayout.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT,
-                    54
+                    58
                 ).apply {
-                    bottomMargin = 12
+                    bottomMargin = 14
                 }
             )
         }
