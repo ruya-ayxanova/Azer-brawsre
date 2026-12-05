@@ -1,8 +1,11 @@
+
 package com.azer.browser.ui
 
 import android.content.Context
+import android.content.res.ColorStateList
 import android.graphics.Color
 import android.view.Gravity
+import android.view.ViewGroup
 import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.TextView
@@ -14,23 +17,38 @@ object HomeScreen {
         onSearch: (String) -> Unit
     ): LinearLayout {
 
-        val layout = LinearLayout(context)
-        layout.orientation = LinearLayout.VERTICAL
-        layout.gravity = Gravity.CENTER
-        layout.setPadding(24, 24, 24, 24)
-        layout.setBackgroundColor(BrowserTheme.background)
+        val layout = LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER
+            setPadding(24, 24, 24, 24)
+            setBackgroundColor(BrowserTheme.background)
+        }
 
-        val title = TextView(context)
-        title.text = "AZER BROWSER"
-        title.textSize = 30f
-        title.setTextColor(BrowserTheme.primary)
-        title.gravity = Gravity.CENTER
+        val title = TextView(context).apply {
+            text = "AZER BROWSER"
+            textSize = 30f
+            setTextColor(BrowserTheme.primary)
+            gravity = Gravity.CENTER
+        }
 
-        val subtitle = TextView(context)
-        subtitle.text = "Hızlı ve kolay internet tarayıcısı"
-        subtitle.textSize = 15f
-        subtitle.setTextColor(Color.LTGRAY)
-        subtitle.gravity = Gravity.CENTER
+        val subtitle = TextView(context).apply {
+            text = "Hızlı ve kolay internet tarayıcısı"
+            textSize = 15f
+            setTextColor(BrowserTheme.secondaryText)
+            gravity = Gravity.CENTER
+        }
+
+        layout.addView(title)
+
+        layout.addView(
+            subtitle,
+            LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT
+            ).apply {
+                bottomMargin = 28
+            }
+        )
 
         val sites = listOf(
             "Google" to "https://www.google.com",
@@ -38,20 +56,29 @@ object HomeScreen {
             "Wikipedia" to "https://www.wikipedia.org"
         )
 
-        layout.addView(title)
-        layout.addView(subtitle)
-
         sites.forEach { (name, url) ->
-            val button = Button(context)
-            button.text = name
-            button.setOnClickListener { onSearch(url) }
+
+            val button = Button(context).apply {
+                text = name
+                textSize = 16f
+                setTextColor(Color.WHITE)
+                isAllCaps = false
+                backgroundTintList =
+                    ColorStateList.valueOf(BrowserTheme.primary)
+
+                setOnClickListener {
+                    onSearch(url)
+                }
+            }
 
             layout.addView(
                 button,
                 LinearLayout.LayoutParams(
-                    LinearLayout.LayoutParams.MATCH_PARENT,
-                    55
-                )
+                    ViewGroup.LayoutParams.MATCH_PARENT,
+                    54
+                ).apply {
+                    bottomMargin = 12
+                }
             )
         }
 
