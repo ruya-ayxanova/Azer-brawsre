@@ -1,4 +1,3 @@
-
 package com.azer.browser
 
 import android.content.Context
@@ -8,7 +7,7 @@ import android.graphics.drawable.GradientDrawable
 import android.view.Gravity
 import android.widget.TextView
 
-class BrowserToolbarButton(
+open class BrowserToolbarButton(
     context: Context,
     label: String,
     action: () -> Unit
