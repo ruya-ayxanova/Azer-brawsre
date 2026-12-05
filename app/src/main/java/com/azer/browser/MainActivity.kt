@@ -1,9 +1,13 @@
 package com.azer.browser
 
 import android.app.Activity
+import android.content.Intent
+import android.net.Uri
 import android.os.Bundle
 import android.view.View
 import android.webkit.CookieManager
+import android.webkit.WebResourceError
+import android.webkit.WebResourceRequest
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.LinearLayout
@@ -26,7 +30,6 @@ import com.azer.browser.ui.navigation.BrowserNavigationBar
 import com.azer.browser.ui.navigation.BrowserProgressView
 import com.azer.browser.ui.navigation.BrowserLoadingController
 import com.azer.browser.ui.navigation.BrowserTitleFormatter
-import com.azer.browser.ui.navigation.BrowserErrorView
 import com.azer.browser.ui.navigation.BrowserWebChromeClient
 import com.azer.browser.ui.navigation.BrowserPageListener
 
@@ -41,10 +44,12 @@ class MainActivity : Activity(), BrowserPageListener {
 
     private var isBrowsing = false
     private var lastErrorUrl: String? = null
+    private var lastBackPressTime = 0L
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         BrowserTheme.load(this)
+
         root = LinearLayout(this)
         root.orientation = LinearLayout.VERTICAL
         root.setBackgroundColor(BrowserTheme.background)
@@ -66,20 +71,47 @@ class MainActivity : Activity(), BrowserPageListener {
 
         webView.webViewClient = object : WebViewClient() {
 
+            override fun shouldOverrideUrlLoading(
+                view: WebView,
+                request: WebResourceRequest
+            ): Boolean {
+                val target = request.url.toString()
+
+                if (target.startsWith("http://", true) ||
+                    target.startsWith("https://", true)
+                ) {
+                    return false
+                }
+
+                return try {
+                    startActivity(
+                        Intent(Intent.ACTION_VIEW, Uri.parse(target))
+                    )
+                    true
+                } catch (e: Exception) {
+                    Toast.makeText(
+                        this@MainActivity,
+                        "Bu bağlantı açılamadı",
+                        Toast.LENGTH_SHORT
+                    ).show()
+                    true
+                }
+            }
+
             override fun onPageStarted(
                 view: WebView,
                 url: String,
                 favicon: android.graphics.Bitmap?
             ) {
                 lastErrorUrl = null
-                onPageStarted(url)
+                this@MainActivity.onPageStarted(url)
             }
 
             override fun onPageFinished(
                 view: WebView,
                 url: String
             ) {
-                onPageFinished(
+                this@MainActivity.onPageFinished(
                     url,
                     view.title.orEmpty()
                 )
@@ -87,11 +119,11 @@ class MainActivity : Activity(), BrowserPageListener {
 
             override fun onReceivedError(
                 view: WebView,
-                request: android.webkit.WebResourceRequest,
-                error: android.webkit.WebResourceError
+                request: WebResourceRequest,
+                error: WebResourceError
             ) {
                 if (request.isForMainFrame) {
-                    onPageError(
+                    this@MainActivity.onPageError(
                         request.url.toString(),
                         error.description.toString()
                     )
@@ -101,13 +133,7 @@ class MainActivity : Activity(), BrowserPageListener {
 
         webView.webChromeClient = BrowserWebChromeClient(this)
 
-        webView.setDownloadListener {
-            url,
-            userAgent,
-            contentDisposition,
-            mimeType,
-            _ ->
-
+        webView.setDownloadListener { url, userAgent, contentDisposition, mimeType, _ ->
             try {
                 val cookies = CookieManager
                     .getInstance()
@@ -290,6 +316,7 @@ class MainActivity : Activity(), BrowserPageListener {
             isBrowsing = !webView.url.isNullOrBlank()
                 && webView.url != "azer://home"
 
+            loadingController.finish()
             showContent(webView)
         } else {
             showHome()
@@ -327,14 +354,47 @@ class MainActivity : Activity(), BrowserPageListener {
         showContent(HistoryScreen.create(this))
     }
 
-     private fun showSettings() {
-    isBrowsing = false
-    showContent(
-        SettingsScreen.create(this) {
-            showSettings()
+    private fun showSettings() {
+        isBrowsing = false
+
+        showContent(
+            SettingsScreen.create(this) {
+                showSettings()
+            }
+        )
+    }
+
+    private fun buildUrl(value: String): String {
+        return when {
+            value.startsWith("https://", true) ||
+            value.startsWith("http://", true) -> value
+
+            value.contains(".") && !value.contains(" ") ->
+                "https://$value"
+
+            else ->
+                "https://www.google.com/search?q=" +
+                    Uri.encode(value)
         }
-    )
-     }
+    }
+
+    private fun saveHistory(url: String) {
+        val preferences = getSharedPreferences(
+            "azer_history",
+            MODE_PRIVATE
+        )
+
+        val items = preferences
+            .getStringSet("items", emptySet())
+            ?.toMutableSet()
+            ?: mutableSetOf()
+
+        items.add(url)
+
+        preferences.edit()
+            .putStringSet("items", items)
+            .apply()
+    }
 
     private fun openAddress(input: String) {
         val value = input.trim()
@@ -348,17 +408,7 @@ class MainActivity : Activity(), BrowserPageListener {
             return
         }
 
-        val url = when {
-            value.startsWith("https://", true) ||
-            value.startsWith("http://", true) -> value
-
-            value.contains(".") && !value.contains(" ") ->
-                "https://$value"
-
-            else ->
-                "https://www.google.com/search?q=" +
-                    android.net.Uri.encode(value)
-        }
+        val url = buildUrl(value)
 
         var webView = tabRegistry.getActive()
 
@@ -380,21 +430,7 @@ class MainActivity : Activity(), BrowserPageListener {
         webView.loadUrl(url)
         showContent(webView)
 
-        val preferences = getSharedPreferences(
-            "azer_history",
-            MODE_PRIVATE
-        )
-
-        val items = preferences
-            .getStringSet("items", emptySet())
-            ?.toMutableSet()
-            ?: mutableSetOf()
-
-        items.add(url)
-
-        preferences.edit()
-            .putStringSet("items", items)
-            .apply()
+        saveHistory(url)
     }
 
     override fun onPageStarted(url: String) {
@@ -447,12 +483,40 @@ class MainActivity : Activity(), BrowserPageListener {
 
         if (isBrowsing && webView != null && webView.canGoBack()) {
             webView.goBack()
-        } else {
+            return
+        }
+
+        if (isBrowsing) {
             showHome()
+            return
+        }
+
+        val now = System.currentTimeMillis()
+
+        if (now - lastBackPressTime < 2000) {
+            finish()
+        } else {
+            lastBackPressTime = now
+            Toast.makeText(
+                this,
+                "Çıkmak için tekrar geri bas",
+                Toast.LENGTH_SHORT
+            ).show()
         }
     }
 
+    override fun onPause() {
+        tabRegistry.getActive()?.onPause()
+        super.onPause()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        tabRegistry.getActive()?.onResume()
+    }
+
     override fun onDestroy() {
+        content.removeAllViews()
         tabRegistry.clear()
         super.onDestroy()
     }
