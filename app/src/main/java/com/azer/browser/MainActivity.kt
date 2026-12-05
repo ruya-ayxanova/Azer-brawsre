@@ -44,7 +44,7 @@ class MainActivity : Activity(), BrowserPageListener {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-
+        BrowserTheme.load(this)
         root = LinearLayout(this)
         root.orientation = LinearLayout.VERTICAL
         root.setBackgroundColor(BrowserTheme.background)
@@ -327,10 +327,14 @@ class MainActivity : Activity(), BrowserPageListener {
         showContent(HistoryScreen.create(this))
     }
 
-    private fun showSettings() {
-        isBrowsing = false
-        showContent(SettingsScreen.create(this))
-    }
+     private fun showSettings() {
+    isBrowsing = false
+    showContent(
+        SettingsScreen.create(this) {
+            showSettings()
+        }
+    )
+     }
 
     private fun openAddress(input: String) {
         val value = input.trim()
