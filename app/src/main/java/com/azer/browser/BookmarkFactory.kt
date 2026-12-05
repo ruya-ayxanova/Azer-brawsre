@@ -4,15 +4,16 @@ import android.content.Context
 
 object BookmarkFactory {
 
-    // NOT: Repository constructor'ları farklıysa (singleton vb.) burayı uyarlayın.
     fun create(
         context: Context,
         onOpenUrl: (String) -> Unit
     ): BookmarkController {
+        val storage = BookmarkStorage(context)
+
         return BookmarkController(
             context,
-            BookmarkRepository(context),
-            BookmarkFolderRepository(context),
+            BookmarkRepository(storage),
+            BookmarkFolderRepository(storage),
             onOpenUrl
         )
     }
