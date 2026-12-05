@@ -23,8 +23,8 @@ class BrowserNetworkChecker(context: Context) {
         ) as ConnectivityManager
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-            val network = manager.activeNetwork ?: return
-                BrowserNetworkState()
+            val network = manager.activeNetwork
+                ?: return BrowserNetworkState()
 
             val capabilities = manager.getNetworkCapabilities(network)
                 ?: return BrowserNetworkState()
