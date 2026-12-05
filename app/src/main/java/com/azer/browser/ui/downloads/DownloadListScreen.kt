@@ -27,27 +27,12 @@ object DownloadListScreen {
         title.setTextColor(Color.WHITE)
         title.setPadding(8, 12, 8, 12)
 
-        val refresh = DownloadRefreshButton.create(context) {
-            render()
-        }
-
         val scroll = ScrollView(context)
 
         val list = LinearLayout(context)
         list.orientation = LinearLayout.VERTICAL
 
         scroll.addView(list)
-
-        root.addView(title)
-        root.addView(refresh)
-        root.addView(
-            scroll,
-            LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT,
-                0,
-                1f
-            )
-        )
 
         fun renderList() {
             list.removeAllViews()
@@ -99,15 +84,22 @@ object DownloadListScreen {
             }
         }
 
-        fun refreshList() {
+        val refresh = DownloadRefreshButton.create(context) {
             renderList()
         }
 
-        renderList()
+        root.addView(title)
+        root.addView(refresh)
+        root.addView(
+            scroll,
+            LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                0,
+                1f
+            )
+        )
 
-        refresh.setOnClickListener {
-            refreshList()
-        }
+        renderList()
 
         return root
     }
