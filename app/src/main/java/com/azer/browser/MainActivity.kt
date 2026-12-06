@@ -46,6 +46,9 @@ class MainActivity : Activity(), BrowserPageListener {
     private var lastErrorUrl: String? = null
     private var lastBackPressTime = 0L
 
+    private fun dp(value: Int): Int =
+        (value * resources.displayMetrics.density).toInt()
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         BrowserTheme.load(this)
@@ -223,46 +226,13 @@ class MainActivity : Activity(), BrowserPageListener {
             }
         }
 
-        root.addView(
-            toolbar,
-            LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT,
-                58
-            )
-        )
+        val match = LinearLayout.LayoutParams.MATCH_PARENT
 
-        root.addView(
-            navigationBar,
-            LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT,
-                48
-            )
-        )
-
-        root.addView(
-            progressBar,
-            LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT,
-                4
-            )
-        )
-
-        root.addView(
-            content,
-            LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT,
-                0,
-                1f
-            )
-        )
-
-        root.addView(
-            bottomBar,
-            LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT,
-                58
-            )
-        )
+        root.addView(toolbar, LinearLayout.LayoutParams(match, dp(60)))
+        root.addView(navigationBar, LinearLayout.LayoutParams(match, dp(52)))
+        root.addView(progressBar, LinearLayout.LayoutParams(match, dp(3)))
+        root.addView(content, LinearLayout.LayoutParams(match, 0, 1f))
+        root.addView(bottomBar, LinearLayout.LayoutParams(match, dp(60)))
     }
 
     private fun showContent(view: View) {
